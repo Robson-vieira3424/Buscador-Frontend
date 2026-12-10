@@ -40,6 +40,18 @@ npm run build      # gera dist/
 
 **Fotos:** vêm de `last.imageUrl` (JSON-LD / `og:image` da página ou thumbnail do Mercado Livre). Itens cadastrados antes do campo existir ganham foto na próxima coleta. As imagens carregam direto da loja com `referrerPolicy="no-referrer"`; se a loja bloquear, aparece o ícone da categoria.
 
+## Teste no Vercel
+
+1. Importe o repositório no Vercel (preset **Vite**, build `npm run build`, saída `dist`).
+2. Em *Settings → Environment Variables*, crie `VITE_API_URL` com o endereço público da API, por exemplo `https://promo-api.seudominio.com` (sem `/` no fim).
+   - Precisa ser **HTTPS**: o site do Vercel é HTTPS e o navegador bloqueia chamadas para `http://`.
+   - Variáveis `VITE_*` entram no build: depois de mudar, faça um novo deploy.
+3. No `.env` do buscador-api, libere a origem do Vercel: `CORS_ORIGIN=https://seu-projeto.vercel.app` (vazio libera todas).
+
+O `vercel.json` só faz as rotas do React (`/itens/3`, `/cupons`) abrirem o `index.html`.
+
+> Só para teste: com a API pública e sem login, qualquer pessoa com o endereço consegue mexer nos itens, cupons e no bot. Antes de deixar no ar, proteja a API (chave no header + senha no painel).
+
 ## Deploy na VPS
 
 O jeito mais simples é servir o build com nginx na mesma origem da API (ver `deploy/nginx.conf`): o navegador chama `/api/...` e o nginx repassa para o buscador-api, que continua escutando só em `127.0.0.1`.
